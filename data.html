@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Murid Autisme — Muat Turun Excel</title><meta name="robots" content="noindex,nofollow">
+<style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(160deg,#dff6ff,#eafff7 55%,#fff7df);color:#17384d;min-height:100vh}
+.wrap{width:min(760px,100%);margin:auto;padding:18px 14px 44px}.header{border-radius:28px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 28px rgba(6,65,110,.16)}
+.header img{display:block;width:100%}.kad{background:#fff;border-radius:22px;padding:24px 20px;margin:18px 0;box-shadow:0 10px 28px rgba(6,65,110,.16);text-align:center}
+h1{color:#06416e;margin:0 0 8px}p{color:#5c7484;line-height:1.55}button{width:100%;min-height:64px;border:3px solid #f5b301;border-radius:18px;background:linear-gradient(135deg,#0a2a6b,#0798b8);color:#fff;font:inherit;font-size:19px;font-weight:900;box-shadow:0 7px 0 #063a5c;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}#mesej{font-weight:800;margin-top:14px}</style></head><body><main class="wrap">
+<div class="header"><img src="header.png?v=technogram1" alt="Technogram Data Murid Autisme"></div>
+<section class="kad"><h1>📊 Data Murid Autisme</h1>
+<p>Page khas pemilik data. Tekan butang untuk muat turun <strong>laporan lengkap semua sekolah dan murid</strong> dalam fail Excel.<br>Jangan kongsi link page ini kepada guru.</p>
+<button id="btn" type="button">⬇ Muat Turun Excel Semua Data</button><div id="mesej"></div></section></main>
+<script>
+const API_URL="https://script.google.com/a/moe-dl.edu.my/macros/s/AKfycbwxxiP9jipUDq3Vy91Da5YvPu2jKEvjyWeL6GAa_csHwIfKsIqc2faN6ykCcbnZxveV/exec";const kunci=new URLSearchParams(location.search).get("k")||"";
+const btn=document.querySelector("#btn"),mesej=document.querySelector("#mesej");
+if(!kunci){btn.disabled=true;mesej.textContent="Link data tidak lengkap. Gunakan link data penuh yang diberi pemilik.";}
+function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+btn.addEventListener("click",async()=>{btn.disabled=true;btn.textContent="Sedang menyediakan Excel…";mesej.textContent="";
+try{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"eksport",kunci})});
+const hasil=await r.json();if(!hasil.ok)throw new Error(hasil.mesej||"Gagal muat turun.");
+const kepala=hasil.kepala.map(k=>"<th>"+esc(k)+"</th>").join("");
+const baris=hasil.baris.map(b=>"<tr>"+b.map(v=>'<td style="mso-number-format:\\@">'+esc(v)+"</td>").join("")+"</tr>").join("");
+const isi="\ufeff<html><head><meta charset=\"UTF-8\"></head><body><h2>Laporan Lengkap Data Murid Autisme</h2><p>Pendidikan Khas • PPD Kulim Bandar Baharu</p><p>Jumlah rekod murid: "+hasil.jumlah+"</p><table border=\"1\"><thead><tr>"+kepala+"</tr></thead><tbody>"+baris+"</tbody></table></body></html>";
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([isi],{type:"application/vnd.ms-excel"}));a.download="Laporan-Lengkap-Data-Murid-Autisme.xls";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+mesej.textContent="Excel laporan lengkap berjaya dimuat turun: "+hasil.jumlah+" rekod murid.";
+}catch(e){mesej.textContent=e.message;}finally{btn.disabled=false;btn.textContent="⬇ Muat Turun Excel Semua Data";}});
+</script></body></html>

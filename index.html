@@ -127,23 +127,9 @@ button:disabled{opacity:.62;cursor:not-allowed;transform:none!important}
 
   <div id="amaran" class="amaran merah" role="alert" aria-live="polite"></div>
 
-    <section class="kad" aria-labelledby="tajuk-semak">
-      <h2 id="tajuk-semak"><span class="nombor">✓</span>Semak / Edit / Tambah Murid</h2>
-      <p class="sub">Sekolah yang sudah isi: masukkan Kod Sekolah untuk semak, edit atau tambah murid. Kod sekolah tidak dipaparkan dalam senarai di bawah — hanya nama sekolah.</p>
-      <div class="grid">
-        <div class="medan">
-          <label for="kodSemak">Kod Sekolah</label>
-          <input id="kodSemak" autocomplete="off" autocapitalize="characters" placeholder="Contoh: KBA1008" maxlength="12">
-          <div class="hint">Kod mesti tepat untuk membuka data sekolah berkenaan.</div>
-        </div>
-        <div class="medan">
-          <label>&nbsp;</label>
-          <button type="button" class="besar hantar" id="btnSemak" style="width:100%">Semak Data Sekolah</button>
-        </div>
-      </div>
-      <p class="sub" style="margin-top:16px"><strong>Sekolah yang sudah mengisi:</strong></p>
-      <div class="senarai-sekolah" id="senaraiSekolah"><div>Memuatkan senarai sekolah…</div></div>
-    </section>
+    <div class="tindakan" style="margin:0 0 16px">
+      <a class="besar tambah" href="semak.html" style="text-align:center;text-decoration:none;display:block">Semak / Edit / Tambah Murid &rarr;</a>
+    </div>
 
   <form id="borang" novalidate>
     <section class="kad" aria-labelledby="tajuk-sekolah">
@@ -511,9 +497,9 @@ async function semakSekolah(){
     tunjukAmaran(e.message || "Data sekolah tidak dijumpai. Semak Kod Sekolah dan cuba lagi.");
   } finally { btn.disabled = false; btn.textContent = "Semak Data Sekolah"; }
 }
-$("#btnSemak").addEventListener("click", semakSekolah);
-$("#kodSemak").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/\s+/g, ""); });
-muatSenaraiSekolah();
+const btnSemakEl=$("#btnSemak"); if(btnSemakEl) btnSemakEl.addEventListener("click", semakSekolah);
+const kodSemakEl=$("#kodSemak"); if(kodSemakEl) kodSemakEl.addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/\s+/g, ""); });
+if($("#senaraiSekolah")) muatSenaraiSekolah();
 
 tambahMurid(false);
 kiraMurid();

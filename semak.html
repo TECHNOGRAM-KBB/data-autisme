@@ -116,7 +116,7 @@ button:disabled{opacity:.62;cursor:not-allowed;transform:none!important}
 
   <section class="intro">
     <h1>Data Murid Autisme</h1>
-    <p>Borang ini untuk mengumpul data <strong>murid autisme sahaja</strong> bagi setiap sekolah. Isi maklumat sekolah dahulu, kemudian maklumat murid.</p>
+    <p>Borang ini untuk mengumpul data <strong>murid autisme sahaja</strong> bagi sekolah-sekolah <strong>kawasan Kulim Bandar Baharu sahaja</strong>. Isi maklumat sekolah dahulu, kemudian maklumat murid.</p>
   </section>
 
   <div class="langkah" aria-label="Langkah pengisian">
@@ -141,6 +141,10 @@ button:disabled{opacity:.62;cursor:not-allowed;transform:none!important}
           <button type="button" class="besar hantar" id="btnSemak" style="width:100%">Semak Data Sekolah</button>
         </div>
       </div>
+      <div class="tindakan" style="margin:16px 0 4px">
+        <button type="button" class="besar hantar" id="btnEksport" style="width:100%">⬇ Muat Turun Excel Semua Data</button>
+      </div>
+      <p class="sub">Laporan lengkap semua sekolah dan murid dalam fail Excel.</p>
       <p class="sub" style="margin-top:16px"><strong>Sekolah yang sudah mengisi:</strong></p>
       <div class="senarai-sekolah" id="senaraiSekolah"><div>Memuatkan senarai sekolah…</div></div>
     </section>
@@ -517,6 +521,28 @@ async function semakSekolah(){
 }
 $("#btnSemak").addEventListener("click", semakSekolah);
 $("#kodSemak").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/\s+/g, ""); });
+
+async function muatTurunExcel(){
+  const btn=$("#btnEksport"); btn.disabled=true; btn.textContent="Sedang menyediakan Excel…";
+  try{
+    const hasil=await apiBorang({action:"eksport"});
+    const kepala=hasil.kepala||[]; const baris=hasil.baris||[];
+    const sel=v=>`<td style="mso-number-format:'\\@'">${esc(v)}</td>`;
+    const html=`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>
+      <h2>Laporan Lengkap Data Murid Autisme</h2>
+      <p>Pendidikan Khas • PPD Kulim Bandar Baharu • Jumlah rekod murid: ${baris.length}</p>
+      <table border="1"><thead><tr>${kepala.map(k=>`<th style="background:#0a2a6b;color:#fff">${esc(k)}</th>`).join("")}</tr></thead>
+      <tbody>${baris.map(b=>`<tr>${b.map(sel).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+    const blob=new Blob(["\ufeff"+html],{type:"application/vnd.ms-excel;charset=utf-8"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download="Laporan-Lengkap-Data-Murid-Autisme.xls"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    tunjukAmaran(`Excel laporan lengkap berjaya dimuat turun: ${baris.length} rekod murid.`,"hijau");
+  }catch(e){ tunjukAmaran(e.message||"Muat turun Excel gagal. Cuba lagi."); }
+  finally{ btn.disabled=false; btn.textContent="⬇ Muat Turun Excel Semua Data"; }
+}
+const btnEksportEl=$("#btnEksport"); if(btnEksportEl) btnEksportEl.addEventListener("click",muatTurunExcel);
+
 muatSenaraiSekolah();
 
 tambahMurid(false);

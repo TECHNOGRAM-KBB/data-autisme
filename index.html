@@ -27,7 +27,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-s
 .intro{margin:16px 2px 4px;text-align:center}
 .intro h1{margin:0;font-size:clamp(25px,5vw,38px);line-height:1.15;color:var(--biru);letter-spacing:-.02em}
 .intro p{margin:8px auto 0;max-width:680px;color:var(--lembut);font-size:16px;line-height:1.55}
-.langkah{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.senarai-sekolah{display:grid;gap:8px;margin:12px 0 0 8px}.senarai-sekolah div{background:#eef7fa;border:1px solid var(--garis);border-radius:14px;padding:11px 14px;font-weight:700;color:var(--biru);display:flex;justify-content:space-between;gap:10px}.senarai-sekolah span{color:var(--teal);white-space:nowrap}.langkah{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
 .langkah div{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95);border-radius:18px;
   padding:13px 10px;text-align:center;font-weight:750;font-size:14px;box-shadow:0 6px 0 rgba(6,65,110,.10)}
 .langkah b{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 7px;border-radius:12px;color:#fff;
@@ -74,7 +74,7 @@ button:disabled{opacity:.62;cursor:not-allowed;transform:none!important}
 .amaran{display:none;border-radius:18px;padding:15px 17px;margin:16px 0;font-weight:750;line-height:1.5}
 .amaran.tunjuk{display:block}
 .amaran.merah{background:#fff0f1;color:#8f1622;border:2px solid #ffc7cd}
-.amaran.kuning{background:#fff8df;color:#6b4e00;border:2px solid #ffe08a}
+.amaran.hijau{background:#e9f9ef;color:#116b35;border:2px solid #a9e5bd}.amaran.kuning{background:#fff8df;color:#6b4e00;border:2px solid #ffe08a}
 .modal-latar{display:none;position:fixed;inset:0;z-index:50;background:rgba(4,38,59,.62);backdrop-filter:blur(4px);
   align-items:flex-end;justify-content:center;padding:14px}
 .modal-latar.tunjuk{display:flex}
@@ -121,11 +121,29 @@ button:disabled{opacity:.62;cursor:not-allowed;transform:none!important}
 
   <div class="langkah" aria-label="Langkah pengisian">
     <div><b>1</b>Kod &amp; nama sekolah</div>
-    <div><b>2</b>Isi 1–3 murid</div>
+    <div><b>2</b>Isi Murid 1</div>
     <div><b>3</b>Tambah lagi jika perlu</div>
   </div>
 
   <div id="amaran" class="amaran merah" role="alert" aria-live="polite"></div>
+
+    <section class="kad" aria-labelledby="tajuk-semak">
+      <h2 id="tajuk-semak"><span class="nombor">✓</span>Semak / Edit / Tambah Murid</h2>
+      <p class="sub">Sekolah yang sudah isi: masukkan Kod Sekolah untuk semak, edit atau tambah murid. Kod sekolah tidak dipaparkan dalam senarai di bawah — hanya nama sekolah.</p>
+      <div class="grid">
+        <div class="medan">
+          <label for="kodSemak">Kod Sekolah</label>
+          <input id="kodSemak" autocomplete="off" autocapitalize="characters" placeholder="Contoh: KBA1008" maxlength="12">
+          <div class="hint">Kod mesti tepat untuk membuka data sekolah berkenaan.</div>
+        </div>
+        <div class="medan">
+          <label>&nbsp;</label>
+          <button type="button" class="besar hantar" id="btnSemak" style="width:100%">Semak Data Sekolah</button>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:16px"><strong>Sekolah yang sudah mengisi:</strong></p>
+      <div class="senarai-sekolah" id="senaraiSekolah"><div>Memuatkan senarai sekolah…</div></div>
+    </section>
 
   <form id="borang" novalidate>
     <section class="kad" aria-labelledby="tajuk-sekolah">
@@ -154,7 +172,7 @@ button:disabled{opacity:.62;cursor:not-allowed;transform:none!important}
     <section class="ringkasan" aria-live="polite">
       <div>
         <strong>Semak sebelum hantar</strong><br>
-        <span id="ringkasanTeks">Murid 1 wajib diisi. Murid 2 dan 3 boleh dikosongkan jika tiada.</span>
+        <span id="ringkasanTeks">Murid 1 wajib diisi. Tekan + Tambah Murid jika ada murid lagi.</span>
       </div>
       <div class="kiraan"><span id="kiraanMurid">0</span><small>MURID DIISI</small></div>
     </section>
@@ -195,6 +213,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx7OhRfozjclpD7xUgv-g-I
 const $ = (s, r=document) => r.querySelector(s);
 const senaraiMurid = $("#senaraiMurid");
 let penghantaranSemasa = null;
+let modEdit = false;
 let idPenghantaran = buatId();
 
 function buatId(){
@@ -285,7 +304,7 @@ function kiraMurid(){
   const n = bacaMurid().filter(m => m.nama || m.kp || m.oku).length;
   $("#kiraanMurid").textContent = n;
   $("#ringkasanTeks").textContent = n === 0
-    ? "Murid 1 wajib diisi. Murid 2 dan 3 boleh dikosongkan jika tiada."
+    ? "Murid 1 wajib diisi. Tekan + Tambah Murid jika ada murid lagi."
     : `${n} orang murid akan dihantar untuk sekolah ini. Boleh tambah lagi tanpa had.`;
   return n;
 }
@@ -389,7 +408,7 @@ async function hantarData(){
       const respon = await fetch(API_URL, {
         method:"POST",
         headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({action:"hantar", idPenghantaran, ...penghantaranSemasa})
+        body:JSON.stringify({action: modEdit ? "kemaskini" : "hantar", idPenghantaran, ...penghantaranSemasa})
       });
       hasil = await respon.json();
       if (!respon.ok || !hasil.ok) throw new Error(hasil.mesej || "Penghantaran tidak berjaya.");
@@ -415,11 +434,12 @@ async function hantarData(){
   }
 }
 function resetBorang(kekalSekolah){
+  modEdit = false; $("#btnHantar").textContent = "Hantar Data";
   const kod = $("#kodSekolah").value, sekolah = $("#namaSekolah").value;
   $("#borang").reset();
   if (kekalSekolah) { $("#kodSekolah").value = kod; $("#namaSekolah").value = sekolah; }
   senaraiMurid.innerHTML = "";
-  for (let i=0;i<3;i++) tambahMurid(false);
+  tambahMurid(false);
   idPenghantaran = buatId();
   penghantaranSemasa = null;
   sembunyiAmaran();
@@ -447,7 +467,55 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") tutupPengesa
 $("#btnSekolahLain").addEventListener("click", () => resetBorang(false));
 $("#btnTambahPenghantaran").addEventListener("click", () => resetBorang(true));
 
-for (let i=0;i<3;i++) tambahMurid(false);
+async function apiBorang(payload){
+  const respon = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
+  const hasil = await respon.json();
+  if (!respon.ok || !hasil.ok) throw new Error(hasil.mesej || "Permintaan tidak berjaya.");
+  return hasil;
+}
+async function muatSenaraiSekolah(){
+  const kotak = $("#senaraiSekolah");
+  try {
+    const hasil = await apiBorang({action:"senaraiSekolah"});
+    const senarai = hasil.sekolah || [];
+    kotak.innerHTML = senarai.length
+      ? senarai.map(x => `<div>${esc(x.namaSekolah)}<span>${x.bilangan} murid</span></div>`).join("")
+      : "<div>Belum ada sekolah yang mengisi.</div>";
+  } catch (e) {
+    kotak.innerHTML = "<div>Senarai sekolah tidak dapat dimuatkan sekarang.</div>";
+  }
+}
+async function semakSekolah(){
+  const kod = $("#kodSemak").value.toUpperCase().replace(/\s+/g, "");
+  if (!/^[A-Z0-9]{3,12}$/.test(kod)) { tunjukAmaran("Sila masukkan Kod Sekolah yang tepat untuk semak atau edit data."); $("#kodSemak").focus(); return; }
+  const btn = $("#btnSemak"); btn.disabled = true; btn.textContent = "Sedang menyemak…";
+  try {
+    const hasil = await apiBorang({action:"semak", kodSekolah:kod});
+    modEdit = true;
+    $("#kodSekolah").value = kod;
+    $("#namaSekolah").value = hasil.namaSekolah || "";
+    senaraiMurid.innerHTML = "";
+    const murid = (hasil.murid && hasil.murid.length) ? hasil.murid : [{nama:"",kp:"",oku:""}];
+    murid.forEach(m => {
+      tambahMurid(false);
+      const kad = senaraiMurid.lastElementChild;
+      kad.querySelector('[data-f="nama"]').value = m.nama || "";
+      kad.querySelector('[data-f="kp"]').value = m.kp || "";
+      kad.querySelector('[data-f="oku"]').value = m.oku || "";
+    });
+    $("#btnHantar").textContent = "Simpan Kemas Kini";
+    kiraMurid(); sembunyiAmaran();
+    tunjukAmaran(`Data ${hasil.namaSekolah} dibuka. Edit maklumat atau tekan + Tambah Murid, kemudian Simpan Kemas Kini.`, "hijau");
+    $("#borang").scrollIntoView({behavior:"smooth"});
+  } catch (e) {
+    tunjukAmaran(e.message || "Data sekolah tidak dijumpai. Semak Kod Sekolah dan cuba lagi.");
+  } finally { btn.disabled = false; btn.textContent = "Semak Data Sekolah"; }
+}
+$("#btnSemak").addEventListener("click", semakSekolah);
+$("#kodSemak").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/\s+/g, ""); });
+muatSenaraiSekolah();
+
+tambahMurid(false);
 kiraMurid();
 </script>
 </body>
